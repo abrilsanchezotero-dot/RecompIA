@@ -1,0 +1,29 @@
+{
+  "name": "Recomp Studio+",
+  "short_name": "Recomp+",
+  "description": "A personal body recomposition workout planner and tracker with RIR, notes, calendar activities, progress, and editable routines.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFAF2",
+  "theme_color": "#818263",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
