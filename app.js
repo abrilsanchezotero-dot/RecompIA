@@ -100,12 +100,12 @@
     };
 
     normalized.history = Array.isArray(raw?.history)
-      ? raw.history.map(normalizeSession)
+      ? raw.history.map(session => normalizeSession(session, normalized.program))
       : [];
 
     if (raw?.currentSession) {
       normalized.currentSession = normalized.program.routines[raw.currentSession.routineId]
-        ? normalizeSession(raw.currentSession)
+        ? normalizeSession(raw.currentSession, normalized.program)
         : null;
     }
 
@@ -169,24 +169,41 @@
     };
   }
 
-  function normalizeSession(session) {
+  function normalizeSession(session, program = null) {
+    const routine = program?.routines?.[session?.routineId] || null;
+
     const normalized = {
       ...session,
       notes: session?.notes || "",
-      routineName: session?.routineName || state?.program?.routines?.[session?.routineId]?.name || "",
-      routineFocus: session?.routineFocus || state?.program?.routines?.[session?.routineId]?.focus || "",
+      routineName: session?.routineName || routine?.name || "",
+      routineFocus: session?.routineFocus || routine?.focus || "",
       exercises: { ...(session?.exercises || {}) }
     };
 
     Object.entries(normalized.exercises).forEach(([slotExerciseId, exerciseState]) => {
-      const fallback = getExerciseDefinition(slotExerciseId);
+      const routineExercise =
+        routine?.exercises?.find(exercise => exercise.id === slotExerciseId) || null;
+      const libraryExercise = EXERCISE_MAP.get(slotExerciseId) || null;
+      const fallback = routineExercise || libraryExercise;
+
       normalized.exercises[slotExerciseId] = {
         ...exerciseState,
         originalExerciseId: exerciseState?.originalExerciseId || slotExerciseId,
         performedExerciseId: exerciseState?.performedExerciseId || slotExerciseId,
-        originalName: exerciseState?.originalName || exerciseState?.name || fallback?.name || "Exercise",
-        performedName: exerciseState?.performedName || exerciseState?.name || fallback?.name || "Exercise",
-        equipment: exerciseState?.equipment || fallback?.equipment || "",
+        originalName:
+          exerciseState?.originalName ||
+          exerciseState?.name ||
+          fallback?.name ||
+          "Exercise",
+        performedName:
+          exerciseState?.performedName ||
+          exerciseState?.name ||
+          fallback?.name ||
+          "Exercise",
+        equipment:
+          exerciseState?.equipment ||
+          fallback?.equipment ||
+          "",
         notes: exerciseState?.notes || "",
         sets: Array.isArray(exerciseState?.sets)
           ? exerciseState.sets.map(set => ({
@@ -1915,8 +1932,8 @@ Please answer using my actual exercise selection and volume. Explain which muscl
       </section>
 
       <section class="panel" style="margin-top:14px">
-        <p class="kicker">Recomp Studio+ 2.0</p>
-        <p class="muted small">Today + Tomorrow · exercise library · safer sound setup · Coach tab · editable routines · PRs · RIR and notes.</p>
+        <p class="kicker">Recomp Studio+ 2.1</p>
+        <p class="muted small">Stability hotfix · Today + Tomorrow · exercise library · Coach · editable routines · PRs · RIR and notes.</p>
       </section>
     `;
 

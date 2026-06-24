@@ -1,25 +1,38 @@
-# Recomp Studio+ v2
+# Recomp Studio+ v2.1 — stability hotfix
 
-## New in this version
+## What was fixed
 
-- Today now shows both **Today** and **Tomorrow**.
-- Exercise replacement uses a searchable library of common commercial-gym exercises.
-- Replacement recommendations prioritize the same muscle and movement pattern.
-- You can still enter a completely custom exercise.
-- History keeps the original routine slot and the performed exercise separate:
-  - Romanian Deadlift history is not mixed with Leg Press history.
-  - A selected replacement builds its own exercise history.
-  - Custom exercise names are tracked separately.
-- Timer sound uses a reusable audio session and a two-tone chime.
-- Settings includes **Enable & test timer sound**.
-- New **Coach** tab:
-  - local muscle and movement analysis,
-  - programmed set distribution,
-  - routine priorities and possible blind spots,
-  - prompt builder that copies your routine context and opens ChatGPT.
+The previous update could fail during startup when the browser already contained:
 
-## About the Coach tab
+- workout history,
+- an unfinished workout,
+- or data imported from an earlier version.
 
-The local analysis works offline. The free-text “Ask AI” button does not expose an API key in the browser. It copies a detailed prompt and opens ChatGPT, where you can paste it.
+The migration code attempted to read the new application state before that state had finished initializing. The visible result was:
 
-A fully embedded AI chat would require a secure server-side endpoint and API usage.
+- an empty Today screen,
+- navigation buttons that did not respond,
+- and no workout cards.
+
+Version 2.1 normalizes existing sessions using the program being loaded, without reading an uninitialized global state.
+
+## Cache update
+
+The service worker now uses a network-first strategy for same-origin files. This reduces the chance that GitHub Pages continues showing an older broken JavaScript file after an update.
+
+## Uploading the fix
+
+Upload and replace:
+
+- `app.js`
+- `service-worker.js`
+- `README.md`
+
+After GitHub finishes publishing:
+
+1. Close the installed web app completely.
+2. Open the GitHub Pages URL in Safari or Chrome.
+3. Refresh it twice.
+4. Reopen the Home Screen app.
+
+Existing history and settings should remain intact.
